@@ -36,8 +36,11 @@ function frame(now) {
   const frameTime = Math.min((now - last) / 1000, 0.25);
   last = now;
   acc += frameTime;
+  // Once the shot is ready the world freezes: the screenshot may be taken
+  // a moment later, but the staged frame must not drift any further.
+  const shotDone = shot && frames >= (game.shotFrames || 25);
   let guard = 0;
-  while (acc >= STEP && guard < 5) {
+  while (!shotDone && acc >= STEP && guard < 5) {
     stepGame(game, input, STEP);
     acc -= STEP;
     guard += 1;
