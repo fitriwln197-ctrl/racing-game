@@ -46,8 +46,8 @@ export function applyShot(game) {
   }
 
   if (shot === 'race') {
-    // Mid-race on lap 2: the player chasing the leader down the straight.
-    const mid = pointAhead(track, 0, track.length * 0.34).index;
+    // Mid-race on lap 2: the player chasing the leader down the main straight.
+    const mid = pointAhead(track, 0, track.length * 0.18).index;
     const cars = game.cars;
     cars[0].lap = 2;
     cars[1].lap = 2;

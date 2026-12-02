@@ -19,13 +19,19 @@ function roundRect(ctx, x, y, w, h, r) {
 
 export function createRenderer(canvas, track) {
   const ctx = canvas.getContext('2d');
+  // The layer is larger than the world on every side, so the camera never
+  // shows the void beyond the grass at the track's edges.
   const layer = document.createElement('canvas');
-  layer.width = WORLD.width;
-  layer.height = WORLD.height;
-  prerenderTrack(layer.getContext('2d'), track);
+  layer.width = WORLD.width + 2 * LAYER_MARGIN;
+  layer.height = WORLD.height + 2 * LAYER_MARGIN;
+  const lctx = layer.getContext('2d');
+  lctx.translate(LAYER_MARGIN, LAYER_MARGIN);
+  prerenderTrack(lctx, track);
   const bounds = trackBounds(track);
   return { canvas, ctx, layer, track, bounds, rng: makeRng(99) };
 }
+
+const LAYER_MARGIN = 700;
 
 function trackBounds(track) {
   let minX = Infinity;
@@ -45,9 +51,9 @@ function trackBounds(track) {
 // a chequered start line and warm lanterns along the fences.
 function prerenderTrack(ctx, track) {
   const rng = makeRng(7);
-  // Dusk grass.
+  // Dusk grass, extended past the world so the camera never sees void.
   ctx.fillStyle = '#173a24';
-  ctx.fillRect(0, 0, WORLD.width, WORLD.height);
+  ctx.fillRect(-LAYER_MARGIN, -LAYER_MARGIN, WORLD.width + 2 * LAYER_MARGIN, WORLD.height + 2 * LAYER_MARGIN);
   for (let i = 0; i < 5200; i++) {
     const x = rng() * WORLD.width;
     const y = rng() * WORLD.height;
@@ -333,7 +339,7 @@ function drawHud(renderer, game) {
   ctx.font = '600 11px system-ui, sans-serif';
   ctx.fillStyle = 'rgba(255,255,255,0.8)';
   ctx.textAlign = 'left';
-  ctx.fillText('BOOST — drift to charge, SHIFT to spend', W - 194, 96);
+  ctx.fillText('BOOST — SHIFT to spend', W - 194, 96);
 
   // Countdown lights, top centre.
   if (game.state === 'countdown') {
@@ -517,7 +523,7 @@ export function renderFrame(renderer, game) {
     ctx.translate((Math.random() * 2 - 1) * 11 * t, (Math.random() * 2 - 1) * 11 * t);
   }
   ctx.translate(-camX, -camY);
-  ctx.drawImage(layer, 0, 0);
+  ctx.drawImage(layer, -LAYER_MARGIN, -LAYER_MARGIN);
 
   // Skid marks.
   for (const s of game.fx.skids) {
