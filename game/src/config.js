@@ -18,10 +18,9 @@ export const TRACK = {
 // The centreline control points of "Sirkuit Lampion Pasar Kunang".
 // A lantern-shaped loop: a long main straight, a sweeping carousel on the
 // right, a tight hairpin at the top and an S-chicane on the way home.
-// Points run clockwise, starting on the start/finish straight.
+// Points run clockwise, starting mid-way along the start/finish straight
+// so the grid behind the line sits on the straight, not in a corner.
 export const TRACK_POINTS = [
-  [400, 1000],
-  [900, 1000],
   [1400, 980],
   [1850, 900],
   [2150, 700],
@@ -35,6 +34,8 @@ export const TRACK_POINTS = [
   [850, 650],
   [650, 750],
   [450, 850],
+  [400, 1000],
+  [900, 1000],
 ];
 
 export const RACE = {
