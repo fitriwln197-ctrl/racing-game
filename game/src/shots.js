@@ -68,10 +68,10 @@ export function applyShot(game) {
     placeAt(game, cars[2], (mid - 16 + track.count) % track.count, -22, 378);
     placeAt(game, cars[3], (mid - 34 + track.count) % track.count, 18, 372);
     for (const car of cars) {
-      car.raceTime = 78.4;
-      car.lastLapStart = 40.2;
+      car.raceTime = 22.4;
+      car.lastLapStart = 15.2;
     }
-    game.raceTime = 78.4;
+    game.raceTime = 22.4;
     game.state = 'racing';
     game.autopilot = true;
     return shot;
@@ -95,10 +95,10 @@ export function applyShot(game) {
     placeAt(game, cars[2], (entry - 30 + track.count) % track.count, 22, 315);
     cars[2].lap = 2;
     for (const car of cars) {
-      car.raceTime = 96.1;
-      car.lastLapStart = 48.6;
+      car.raceTime = 30.1;
+      car.lastLapStart = 15.6;
     }
-    game.raceTime = 96.1;
+    game.raceTime = 30.1;
     game.state = 'racing';
     game.autopilot = true;
     game.shotFrames = 12;
@@ -127,19 +127,19 @@ export function applyShot(game) {
     placeAt(game, cars[2], (atLine - 26 + track.count) % track.count, 24, 0);
     placeAt(game, cars[3], (atLine - 44 + track.count) % track.count, -20, 0);
     cars[0].finished = true;
-    cars[0].finishTime = 158.234;
-    cars[0].bestLap = 49.812;
-    cars[0].lapTimes = [52.41, 50.02, 49.812];
+    cars[0].finishTime = 46.234;
+    cars[0].bestLap = 14.812;
+    cars[0].lapTimes = [15.41, 15.02, 14.812];
     cars[1].finished = true;
-    cars[1].finishTime = 159.902;
-    cars[1].bestLap = 50.44;
+    cars[1].finishTime = 47.902;
+    cars[1].bestLap = 15.02;
     cars[2].finished = true;
-    cars[2].finishTime = 164.731;
+    cars[2].finishTime = 49.731;
     cars[3].finished = true;
-    cars[3].finishTime = 171.208;
-    game.raceTime = 158.234;
+    cars[3].finishTime = 52.208;
+    game.raceTime = 46.234;
     game.state = 'finished';
-    game.finishedAt = 158.234;
+    game.finishedAt = 46.234;
     const colors = ['#ffd23f', '#ff6b9d', '#2dd4bf', '#fb923c'];
     for (let i = 0; i < 6; i++) {
       spawnFirework(game.fx, cars[0].x + (seed * 37 + i * 173 - 400), cars[0].y - 140 - (i % 3) * 70, colors[i % colors.length]);

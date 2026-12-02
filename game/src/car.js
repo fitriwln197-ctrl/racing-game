@@ -36,6 +36,9 @@ export function createCar(def, slot) {
     smokeAcc: 0,
     // Lap-crossing guard: samples seen since the last line crossing.
     sinceCross: 0,
+    // The first line crossing starts lap 1 (the grid sits behind the line),
+    // it does not complete a lap.
+    started: false,
   };
 }
 
@@ -156,21 +159,27 @@ export function stepCar(car, input, track, dt, events) {
   }
 
   // Progress and laps. Crossing the start line forward (sample wraps from
-  // the end of the loop back to the start) completes a lap.
+  // the end of the loop back to the start) starts the next lap; the very
+  // first crossing only starts lap 1, since the grid sits behind the line.
   const prev = car.lapDist;
   car.lapDist = track.dist[car.sample];
   car.sinceCross += 1;
   if (prev > track.length * 0.8 && car.lapDist < track.length * 0.2 && car.sinceCross > 60) {
     car.sinceCross = 0;
     const now = car.raceTime || 0;
-    const lapTime = now - car.lastLapStart;
-    car.lastLapStart = now;
-    if (car.lap > 0 && lapTime > 5) {
-      car.lapTimes.push(lapTime);
-      if (!car.bestLap || lapTime < car.bestLap) car.bestLap = lapTime;
+    if (!car.started) {
+      car.started = true;
+      car.lastLapStart = now;
+    } else {
+      const lapTime = now - car.lastLapStart;
+      car.lastLapStart = now;
+      if (lapTime > 5) {
+        car.lapTimes.push(lapTime);
+        if (!car.bestLap || lapTime < car.bestLap) car.bestLap = lapTime;
+      }
+      car.lap += 1;
+      events.push({ type: 'lap', car, lap: car.lap });
     }
-    car.lap += 1;
-    events.push({ type: 'lap', car, lap: car.lap });
   }
   car.progress = (car.lap - 1) * track.length + car.lapDist;
   if (car.impact > 0) car.impact = Math.max(0, car.impact - dt * 2.5);
