@@ -18,6 +18,7 @@ function placeAt(game, car, sample, lateral, speed) {
   car.sample = sample;
   car.lapDist = track.dist[sample];
   car.progress = (car.lap - 1) * track.length + car.lapDist;
+  car.sinceCross = 1000;
 }
 
 function hairpinSample(track) {

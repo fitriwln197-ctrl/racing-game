@@ -210,6 +210,9 @@ export function placeOnGrid(car, slotPose) {
   car.progress = 0;
   car.raceTime = 0;
   car.lastLapStart = 0;
+  // Far from any line crossing, so the first real crossing counts at once
+  // (the `started` flag, not this guard, handles the grid-to-line run).
+  car.sinceCross = 1000;
 }
 
 // Current race position (1-based) of `car` among `cars`, by progress.
