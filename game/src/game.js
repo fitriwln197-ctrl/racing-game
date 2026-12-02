@@ -31,6 +31,8 @@ export function createGame(seed) {
     autopilot: false,
     finishedAt: 0,
     fireworkT: 0,
+    // Frames to wait before the screenshot flag goes up (per-shot override).
+    shotFrames: 25,
     lastSkid: new Map(),
   };
   for (let i = 0; i < cars.length; i++) placeOnGrid(cars[i], gridSlot(track, i));

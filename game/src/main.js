@@ -46,9 +46,9 @@ function frame(now) {
   renderFrame(renderer, game);
   clearPressed(input);
   frames += 1;
-  // Screenshots wait for the scene to settle: 25 frames in shot mode,
-  // just a couple otherwise.
-  if (shot && frames === 25) window.__shotReady = true;
+  // Screenshots wait for the scene to settle: a few frames in shot mode
+  // (the game sets shotFrames per shot), just a couple otherwise.
+  if (shot && frames === (game.shotFrames || 25)) window.__shotReady = true;
   if (!shot && frames === 2) window.__shotReady = true;
   requestAnimationFrame(frame);
 }

@@ -78,15 +78,16 @@ export function applyShot(game) {
   }
 
   if (shot === 'action') {
-    // The player sliding through the hairpin, smoke already in the air.
+    // The player sliding through the sharpest corner, smoke already in the
+    // air. Flagged early so the speed is still high when the frame is taken.
     const hairpin = hairpinSample(track);
     const entry = pointAhead(track, hairpin, -50).index;
     const cars = game.cars;
     cars[0].lap = 2;
     cars[1].lap = 2;
     cars[2].lap = 2;
-    placeAt(game, cars[0], entry, 8, 330);
-    cars[0].angle = track.headings[entry] + 0.5;
+    placeAt(game, cars[0], entry, 8, 460);
+    cars[0].angle = track.headings[entry] + 0.55;
     cars[0].drifting = true;
     cars[0].boost = 82;
     placeAt(game, cars[1], (entry + 26) % track.count, -20, 300);
@@ -100,6 +101,7 @@ export function applyShot(game) {
     game.raceTime = 96.1;
     game.state = 'racing';
     game.autopilot = true;
+    game.shotFrames = 12;
     // Fresh smoke and skid marks along the approach so the drift reads.
     for (let i = 0; i < 22; i++) {
       spawnSmoke(game.fx, cars[0].x - Math.cos(cars[0].angle) * (16 + i * 8), cars[0].y - Math.sin(cars[0].angle) * (16 + i * 8), -cars[0].vx, -cars[0].vy);
@@ -113,11 +115,11 @@ export function applyShot(game) {
   }
 
   if (shot === 'finish') {
-    // The results board: the player won, fireworks over the track.
+    // The rest of the field is still on its final lap, just behind the line.
     const atLine = pointAhead(track, 0, 60).index;
     const cars = game.cars;
     cars[0].lap = RACE.laps + 1;
-    cars[1].lap = RACE.laps + 1;
+    cars[1].lap = RACE.laps;
     cars[2].lap = RACE.laps;
     cars[3].lap = RACE.laps;
     placeAt(game, cars[0], atLine, 0, 0);
@@ -139,8 +141,8 @@ export function applyShot(game) {
     game.state = 'finished';
     game.finishedAt = 158.234;
     const colors = ['#ffd23f', '#ff6b9d', '#2dd4bf', '#fb923c'];
-    for (let i = 0; i < 3; i++) {
-      spawnFirework(game.fx, cars[0].x + (seed * 37 + i * 173 - 200), cars[0].y - 140 - i * 60, colors[i % colors.length]);
+    for (let i = 0; i < 6; i++) {
+      spawnFirework(game.fx, cars[0].x + (seed * 37 + i * 173 - 400), cars[0].y - 140 - (i % 3) * 70, colors[i % colors.length]);
     }
     return shot;
   }
