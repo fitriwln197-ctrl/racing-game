@@ -4,7 +4,7 @@
 // for the driving shots) before window.__shotReady is set.
 import { RACE } from './config.js';
 import { pointAhead } from './track.js';
-import { spawnFirework, spawnSmoke } from './particles.js';
+import { addSkid, spawnFirework, spawnSmoke } from './particles.js';
 
 function placeAt(game, car, sample, lateral, speed) {
   const track = game.track;
@@ -21,12 +21,22 @@ function placeAt(game, car, sample, lateral, speed) {
 }
 
 function hairpinSample(track) {
+  // The sharpest sustained turn: sum the heading change over a wide window
+  // so a 180-degree hairpin beats a single sharp corner or a chicane.
   let best = 0;
   let bestC = 0;
   for (let i = 0; i < track.count; i++) {
-    const c = Math.abs(track.curvature[i]);
-    if (c > bestC) {
-      bestC = c;
+    let turn = 0;
+    for (let k = 0; k < 30; k++) {
+      const h1 = track.headings[(i + k) % track.count];
+      const h2 = track.headings[(i + k + 1) % track.count];
+      let d = h2 - h1;
+      while (d > Math.PI) d -= Math.PI * 2;
+      while (d < -Math.PI) d += Math.PI * 2;
+      turn += d;
+    }
+    if (Math.abs(turn) > bestC) {
+      bestC = Math.abs(turn);
       best = i;
     }
   }
@@ -70,13 +80,13 @@ export function applyShot(game) {
   if (shot === 'action') {
     // The player sliding through the hairpin, smoke already in the air.
     const hairpin = hairpinSample(track);
-    const entry = pointAhead(track, hairpin, -170).index;
+    const entry = pointAhead(track, hairpin, -50).index;
     const cars = game.cars;
     cars[0].lap = 2;
     cars[1].lap = 2;
     cars[2].lap = 2;
     placeAt(game, cars[0], entry, 8, 330);
-    cars[0].angle = track.headings[entry] + 0.42;
+    cars[0].angle = track.headings[entry] + 0.5;
     cars[0].drifting = true;
     cars[0].boost = 82;
     placeAt(game, cars[1], (entry + 26) % track.count, -20, 300);
@@ -90,8 +100,14 @@ export function applyShot(game) {
     game.raceTime = 96.1;
     game.state = 'racing';
     game.autopilot = true;
-    for (let i = 0; i < 14; i++) {
-      spawnSmoke(game.fx, cars[0].x - Math.cos(cars[0].angle) * (16 + i * 9), cars[0].y - Math.sin(cars[0].angle) * (16 + i * 9), -cars[0].vx, -cars[0].vy);
+    // Fresh smoke and skid marks along the approach so the drift reads.
+    for (let i = 0; i < 22; i++) {
+      spawnSmoke(game.fx, cars[0].x - Math.cos(cars[0].angle) * (16 + i * 8), cars[0].y - Math.sin(cars[0].angle) * (16 + i * 8), -cars[0].vx, -cars[0].vy);
+    }
+    for (let i = 0; i < 10; i++) {
+      const a = pointAhead(track, entry, -30 - i * 16);
+      const b = pointAhead(track, entry, -14 - i * 16);
+      addSkid(game.fx, a.point[0] + 14, a.point[1] + 8, b.point[0] + 14, b.point[1] + 8);
     }
     return shot;
   }
