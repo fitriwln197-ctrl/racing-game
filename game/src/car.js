@@ -69,7 +69,7 @@ export function stepCar(car, input, track, dt, events) {
 
   // Steering: sharper and looser while drifting, weaker at a standstill.
   const authority = clamp(speedAbs / 130, 0, 1);
-  const steerRate = wantDrift ? 2.7 : 1.95;
+  const steerRate = wantDrift ? 2.3 : 1.95;
   const direction = fSpeed >= 0 ? 1 : -1;
   car.angle += input.steer * steerRate * authority * direction * dt;
 
@@ -129,6 +129,17 @@ export function stepCar(car, input, track, dt, events) {
 
   car.vx = nfx * fSpeed + nrx * lSpeed;
   car.vy = nfy * fSpeed + nry * lSpeed;
+
+  // Drift slide cap: while drifting the nose may hang out at an angle, but
+  // it cannot spin past ~31 degrees from the direction of travel — the car
+  // holds its slide instead of spinning out when the key is held.
+  if (wantDrift && speedAbs > 50) {
+    const velAngle = Math.atan2(car.vy, car.vx);
+    const slide = angleDifference(car.angle, velAngle);
+    const excess = Math.abs(slide) - 0.55;
+    if (excess > 0) car.angle -= Math.sign(slide) * Math.min(excess, 2.2 * dt);
+  }
+
   car.x += car.vx * dt;
   car.y += car.vy * dt;
 
