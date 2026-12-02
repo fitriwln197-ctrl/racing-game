@@ -122,7 +122,9 @@ export function lateralOffset(track, index, x, y) {
   return dx * -Math.sin(h) + dy * Math.cos(h);
 }
 
-// Starting grid: cars line up behind the start line, two abreast.
+// Starting grid: cars line up behind the start line, two abreast, all
+// facing down the start straight (the approach road curves in, so the
+// position uses its heading but the angle uses the straight's).
 export function gridSlot(track, slot) {
   const row = Math.floor(slot / 2);
   const side = slot % 2 === 0 ? -1 : 1;
@@ -133,7 +135,7 @@ export function gridSlot(track, slot) {
   return {
     x: ahead.point[0] + -Math.sin(h) * lateral,
     y: ahead.point[1] + Math.cos(h) * lateral,
-    angle: h,
+    angle: track.headings[0],
     index: ahead.index,
   };
 }
