@@ -71,6 +71,7 @@ export function applyShot(game) {
     for (const car of cars) {
       car.raceTime = 22.4;
       car.lastLapStart = 15.2;
+      car.started = true;
     }
     game.raceTime = 22.4;
     game.state = 'racing';
@@ -98,6 +99,7 @@ export function applyShot(game) {
     for (const car of cars) {
       car.raceTime = 30.1;
       car.lastLapStart = 15.6;
+      car.started = true;
     }
     game.raceTime = 30.1;
     game.state = 'racing';
